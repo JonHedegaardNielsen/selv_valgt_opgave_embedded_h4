@@ -10,14 +10,10 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "../include/timer.h"
 
 #define TIMER1_PRESCALER 1024UL
 #define TIMER1_COMPARE_VALUE ((F_CPU / TIMER1_PRESCALER) - 1UL)
-typedef struct {
-  TimeData **time_datas;
-  uint16_t count;
-  uint16_t size;
-} TimeDatas;
 void dealloc_time_data(TimeDatas *time_datas) {
   for (size_t i = 0; i < time_datas->count; i++) {
     free(time_datas->time_datas[i]);
@@ -31,6 +27,9 @@ bool clear_time_datas(TimeDatas *time_datas) {
   }
   time_datas->time_datas =
       realloc(time_datas->time_datas, sizeof(TimeData *) * 2);
+  if (time_datas->time_datas == NULL){
+    return false;
+  }
   time_datas->count = 0;
   time_datas->size = 2;
 }
