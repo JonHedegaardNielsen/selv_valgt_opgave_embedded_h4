@@ -53,6 +53,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "message-v1"
     backtrace:
@@ -60,7 +62,7 @@ events:
       - "CMakeLists.txt:13 (project)"
     message: |
       The target system is: Generic -  - 
-      The host system is: Linux - 7.3.5-arch1-1 - x86_64
+      The host system is: Linux - 7.3.6-arch1-1 - x86_64
   -
     kind: "find-v1"
     backtrace:
@@ -109,6 +111,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "find-v1"
     backtrace:
@@ -146,6 +150,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "message-v1"
@@ -203,6 +209,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "message-v1"
     backtrace:
@@ -258,6 +266,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "message-v1"
@@ -315,6 +325,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "message-v1"
     backtrace:
@@ -371,6 +383,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "message-v1"
     backtrace:
@@ -426,6 +440,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "message-v1"
@@ -483,6 +499,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "message-v1"
     backtrace:
@@ -538,6 +556,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "message-v1"
@@ -595,6 +615,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "message-v1"
     backtrace:
@@ -650,6 +672,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "message-v1"
@@ -707,6 +731,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "message-v1"
     backtrace:
@@ -762,6 +788,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "message-v1"
@@ -855,6 +883,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "find-v1"
     backtrace:
@@ -908,6 +938,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "find-v1"
@@ -963,6 +995,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "find-v1"
     backtrace:
@@ -1016,6 +1050,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "find-v1"
@@ -1071,6 +1107,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "find-v1"
     backtrace:
@@ -1124,6 +1162,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "find-v1"
@@ -1184,6 +1224,8 @@ events:
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
         - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
   -
     kind: "find-v1"
     backtrace:
@@ -1237,6 +1279,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "find-v1"
@@ -1296,6 +1340,8 @@ events:
         - "/usr/bin/site_perl"
         - "/usr/bin/vendor_perl"
         - "/usr/bin/core_perl"
+        - "/home/jon/.local/bin"
+        - "/home/jon/.local/bin"
         - "/home/jon/.local/bin"
   -
     kind: "message-v1"
