@@ -1,6 +1,6 @@
 #ifndef TIMER_H
 #define TIMER_H
-
+#include <stdbool.h>
 #include "timer_data.h"
 typedef struct {
   TimeData **time_datas;
@@ -8,6 +8,7 @@ typedef struct {
   uint16_t size;
 } TimeDatas;
 
+void print_time_datas(const TimeDatas *const time_datas);
 void dealloc_time_data(TimeDatas* time_datas);
 bool add_time_data(TimeData *time_data);
 void timer1_init(TimeData *time);
