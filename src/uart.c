@@ -53,13 +53,19 @@ void uart1_puts(const char *s) {
     uart1_putchar(*s++);
 }
 
-char uart_getchar(void) {
+static char uart0_getchar(void) {
   while (!(UCSR0A & (1 << RXC0)))
     ;
   return UDR0;
 }
 
-String *uart_get_string(void) {
+static char uart1_getchar(void) {
+  while (!(UCSR1A & (1 << RXC1)))
+    ;
+  return UDR1;
+}
+
+String *uart0_get_string(void) {
   String *temp_str = malloc(sizeof(String));
   if (temp_str == NULL) {
     return NULL;
@@ -70,16 +76,50 @@ String *uart_get_string(void) {
     return NULL;
   }
   while (1) {
-    char c = uart_getchar();
+    char c = uart0_getchar();
     if (c == '\n') {
       break;
     }
     if (temp_str->length == temp_str->size) {
       temp_str->size = temp_str->size * 2;
-      realloc(temp_str->str, temp_str->size * sizeof(char));
-      if (temp_str->str == NULL) {
+      char *new_ptr = realloc(temp_str->str, temp_str->size * sizeof(char));
+      if (new_ptr == NULL) {
+        free(temp_str->str);
+        free(temp_str);
         return NULL;
       }
+      temp_str->str = new_ptr;
+    }
+    temp_str->str[temp_str->length] = c;
+    temp_str->length++;
+  }
+  return temp_str;
+}
+
+String *uart1_get_string(void) {
+  String *temp_str = malloc(sizeof(String));
+  if (temp_str == NULL) {
+    return NULL;
+  }
+  *temp_str = (String){.length = 0, .size = 2, .str = malloc(sizeof(char) * 2)};
+  if (temp_str->str == NULL) {
+    free(temp_str);
+    return NULL;
+  }
+  while (1) {
+    char c = uart1_getchar();
+    if (c == '\n') {
+      break;
+    }
+    if (temp_str->length == temp_str->size) {
+      temp_str->size = temp_str->size * 2;
+      char *new_ptr = realloc(temp_str->str, temp_str->size * sizeof(char));
+      if (new_ptr == NULL) {
+        free(temp_str->str);
+        free(temp_str);
+        return NULL;
+      }
+      temp_str->str = new_ptr;
     }
     temp_str->str[temp_str->length] = c;
     temp_str->length++;

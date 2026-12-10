@@ -2,11 +2,14 @@
 #define TIMER_H
 #include <stdbool.h>
 #include "timer_data.h"
+
 typedef struct {
   TimeData **time_datas;
   uint16_t count;
   uint16_t size;
 } TimeDatas;
+
+extern TimeDatas *time_datas;
 
 void print_time_datas(const TimeDatas *const time_datas);
 void dealloc_time_data(TimeDatas* time_datas);
