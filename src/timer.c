@@ -1,7 +1,7 @@
 #include "../include/ProjectDefines.h"
-
 #include "../include/timer_data.h"
 #include "../include/uart.h"
+#include "../include/buzzer.h"
 #include <avr/interrupt.h>
 #include <avr/io.h>
 
@@ -25,13 +25,14 @@ bool clear_time_datas(TimeDatas *time_datas) {
   for (size_t i = 0; i < time_datas->count; i++) {
     free(time_datas->time_datas[i]);
   }
-  time_datas->time_datas =
-      realloc(time_datas->time_datas, sizeof(TimeData *) * 2);
-  if (time_datas->time_datas == NULL){
+  TimeData **temp = realloc(time_datas->time_datas, sizeof(TimeData *) * 2);
+  if (temp == NULL) {
     return false;
   }
+  time_datas->time_datas = temp;
   time_datas->count = 0;
   time_datas->size = 2;
+  return true;
 }
 
 void print_time_datas(const TimeDatas *const time_datas) {
@@ -73,5 +74,8 @@ void timer1_init(TimeData *time) {
 ISR(TIMER1_COMPA_vect) {
   for (uint16_t i = 0; time_datas->count > i; i++) {
     take_second(time_datas->time_datas[i]);
+    if (is_timer_done(time_datas->time_datas[i])) {
+      buzzer_tone(time_datas->time_datas[i]->tone);
+    }
   }
 }

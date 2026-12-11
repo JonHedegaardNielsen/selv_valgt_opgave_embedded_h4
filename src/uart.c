@@ -3,7 +3,7 @@
 
 #include <avr/interrupt.h>
 #include <avr/io.h>
-#include <cstring>
+#include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
