@@ -19,8 +19,8 @@ void uart0_init(void) {
   UBRR0L = (uint8_t)UBRR_VALUE;
   UCSR0A = 0x00;
   UCSR0C = (1 << UCSZ01) | (1 << UCSZ00);
-  /* RX, TX og receive-interrupt aktiveret. */
-  UCSR0B = (1 << RXEN0) | (1 << TXEN0) | (1 << RXCIE0);
+  /* RX og TX aktiveret. RX læses ved polling, så RX-interrupt er slået fra. */
+  UCSR0B = (1 << RXEN0) | (1 << TXEN0);
 }
 
 void uart1_init(void) {
@@ -28,7 +28,7 @@ void uart1_init(void) {
   UBRR1L = (uint8_t)UBRR_VALUE;
   UCSR1A = 0x00;
   UCSR1C = (1 << UCSZ11) | (1 << UCSZ10);
-  UCSR1B = (1 << RXEN1) | (1 << TXEN1) | (1 << RXCIE1);
+  UCSR1B = (1 << RXEN1) | (1 << TXEN1);
 }
 
 void uart0_putchar(char c) {
@@ -167,24 +167,4 @@ void uart1_put_uint(uint16_t value) {
   } while (value > 0);
 
   uart1_puts(&buffer[i]);
-}
-
-/* UART0: gør alle modtagne bogstaver store og send dem tilbage. */
-ISR(USART0_RX_vect) {
-  uint8_t c = UDR0; /* læsning af UDR0 rydder RXC0-flaget */
-
-  if (c >= 'a' && c <= 'z')
-    c = (uint8_t)(c - ('a' - 'A'));
-
-  uart0_putchar((char)c);
-}
-
-/* UART1: gør alle modtagne bogstaver små og send dem tilbage. */
-ISR(USART1_RX_vect) {
-  uint8_t c = UDR1; /* læsning af UDR1 rydder RXC1-flaget */
-
-  if (c >= 'A' && c <= 'Z')
-    c = (uint8_t)(c + ('a' - 'A'));
-
-  uart1_putchar((char)c);
 }

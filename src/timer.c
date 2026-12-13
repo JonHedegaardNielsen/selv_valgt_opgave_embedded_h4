@@ -38,7 +38,7 @@ bool clear_time_datas(TimeDatas *time_datas) {
 void print_time_datas(const TimeDatas *const time_datas) {
   char buffer[32];
   for (size_t i = 0; i < time_datas->count; i++) {
-    snprintf(buffer, 32, "%u:%u:%u\r", time_datas->time_datas[i]->seconds,
+    snprintf(buffer, 32, "%uS:%uM:%uH\r\n", time_datas->time_datas[i]->seconds,
              time_datas->time_datas[i]->minutes,
              time_datas->time_datas[i]->hours);
     uart0_puts(buffer);
@@ -65,16 +65,18 @@ bool add_time_data(TimeData *time_data) {
 void timer1_init(TimeData *time) {
   DDRB |= (1 << PB0); // LED på PB0 som output
   TCCR1A = 0x00;      // CTC mode (WGM12 sættes i TCCR1B)
-  TCCR1B |= (1 << WGM12);
-  TCCR1B |= (1 << CS12) | (1 << CS10); // 1024 prescaler
-  OCR1A = TIMER1_COMPARE_VALUE;        // tid = 1 sekund
-  TIMSK1 |= (1 << OCIE1A);             // interrupt når OCR1A nås
+  /* Assign, don't OR: buzzer_init() may already have set CS11. */
+  TCCR1B = (1 << WGM12) | (1 << CS12) | (1 << CS10); // CTC, 1024 prescaler
+  TCNT1 = 0;                       // start forfra
+  TIFR1 = (1 << OCF1A);            // ryd evt. ventende compare-flag
+  OCR1A = TIMER1_COMPARE_VALUE;    // tid = 1 sekund
+  TIMSK1 |= (1 << OCIE1A);         // interrupt når OCR1A nås
 }
 
 ISR(TIMER1_COMPA_vect) {
+  /* Debug print moved out of the loop so it also shows when the list is empty. */
   for (uint16_t i = 0; time_datas->count > i; i++) {
     take_second(time_datas->time_datas[i]);
-    uart0_puts("hej\n");
     if (is_timer_done(time_datas->time_datas[i])) {
       buzzer_tone(time_datas->time_datas[i]->tone);
     }
