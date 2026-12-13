@@ -77,22 +77,31 @@ String *uart0_get_string(void) {
   }
   while (1) {
     char c = uart0_getchar();
-    if (c == '\n') {
+    uart0_putchar(c);
+    if (c == '\n' || c == '\r') {
+      /* Ignore empty lines and the '\n' that follows a '\r' in CRLF. */
+      if (temp_str->length == 0) {
+        continue;
+      }
       break;
     }
-    if (temp_str->length == temp_str->size) {
-      temp_str->size = temp_str->size * 2;
-      char *new_ptr = realloc(temp_str->str, temp_str->size * sizeof(char));
+    /* Keep room for the terminating '\0'. */
+    if (temp_str->length + 1 >= temp_str->size) {
+      uint16_t new_size = temp_str->size * 2;
+      char *new_ptr = realloc(temp_str->str, new_size * sizeof(char));
       if (new_ptr == NULL) {
         free(temp_str->str);
         free(temp_str);
         return NULL;
       }
       temp_str->str = new_ptr;
+      temp_str->size = new_size;
     }
     temp_str->str[temp_str->length] = c;
     temp_str->length++;
   }
+  uart0_puts("\r");
+  temp_str->str[temp_str->length] = '\0';
   return temp_str;
 }
 
@@ -108,22 +117,29 @@ String *uart1_get_string(void) {
   }
   while (1) {
     char c = uart1_getchar();
-    if (c == '\n') {
+    if (c == '\n' || c == '\r') {
+      /* Ignore empty lines and the '\n' that follows a '\r' in CRLF. */
+      if (temp_str->length == 0) {
+        continue;
+      }
       break;
     }
-    if (temp_str->length == temp_str->size) {
-      temp_str->size = temp_str->size * 2;
-      char *new_ptr = realloc(temp_str->str, temp_str->size * sizeof(char));
+    /* Keep room for the terminating '\0'. */
+    if (temp_str->length + 1 >= temp_str->size) {
+      uint16_t new_size = temp_str->size * 2;
+      char *new_ptr = realloc(temp_str->str, new_size * sizeof(char));
       if (new_ptr == NULL) {
         free(temp_str->str);
         free(temp_str);
         return NULL;
       }
       temp_str->str = new_ptr;
+      temp_str->size = new_size;
     }
     temp_str->str[temp_str->length] = c;
     temp_str->length++;
   }
+  temp_str->str[temp_str->length] = '\0';
   return temp_str;
 }
 

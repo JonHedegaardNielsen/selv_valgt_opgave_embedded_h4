@@ -1,14 +1,15 @@
+#include <avr/interrupt.h>
 #include "include/timer.h"
+#include "include/main_loop.h"
 #include "include/timer_data.h"
 #include "include/uart.h"
 #include <stdlib.h>
 #define F_CPU 16000000UL
+#define BAUD 9600
 #include "include/buzzer.h"
 #include <avr/io.h>
 #include <stdint.h>
 #include <util/delay.h>
-
-void main_loop(TimeDatas *time_datas);
 
 int main(void) {
   // Initialize the global pointer that the ISR uses
@@ -25,12 +26,13 @@ int main(void) {
     while(1); // Halt on allocation failure
   }
 
-  uart0_init();
-  uart1_init();
   buzzer_init();
   timer1_init(NULL);
 
-  uart0_puts("System ready. Commands: clear, add (via UART1), print\n");
+  uart0_init();
+  uart1_init();
+
+  sei();
 
   main_loop(time_datas);
 

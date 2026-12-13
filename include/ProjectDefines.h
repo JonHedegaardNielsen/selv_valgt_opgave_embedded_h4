@@ -33,7 +33,7 @@ typedef void (*Function_Pointer_With_One_CharPointer_Parameter)(char *);
  * Dette board måler 8 MHz. Kan overskrives med -DF_CPU=16000000UL.
  */
 #ifndef F_CPU
-#define F_CPU 8000000UL
+#define F_CPU 16000000UL
 #endif
 
 #endif /* PROJECTDEFINES_H_ */

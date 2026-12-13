@@ -38,7 +38,7 @@ bool clear_time_datas(TimeDatas *time_datas) {
 void print_time_datas(const TimeDatas *const time_datas) {
   char buffer[32];
   for (size_t i = 0; i < time_datas->count; i++) {
-    snprintf(buffer, 32, "%u %u %u", time_datas->time_datas[i]->seconds,
+    snprintf(buffer, 32, "%u:%u:%u\r", time_datas->time_datas[i]->seconds,
              time_datas->time_datas[i]->minutes,
              time_datas->time_datas[i]->hours);
     uart0_puts(buffer);
@@ -74,6 +74,7 @@ void timer1_init(TimeData *time) {
 ISR(TIMER1_COMPA_vect) {
   for (uint16_t i = 0; time_datas->count > i; i++) {
     take_second(time_datas->time_datas[i]);
+    uart0_puts("hej\n");
     if (is_timer_done(time_datas->time_datas[i])) {
       buzzer_tone(time_datas->time_datas[i]->tone);
     }

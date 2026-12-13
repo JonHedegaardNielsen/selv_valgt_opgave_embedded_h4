@@ -4,29 +4,36 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
-TimeData *parse_Time(char string[]) {
-  char new_string[16];
-  strcpy(new_string, string);
-  char *seconds_token = strtok(new_string, ":");
-  char *minutes_token = strtok(NULL, ":");
-  char *hours_token = strtok(NULL, ":");
-  if (seconds_token == NULL || minutes_token == NULL || hours_token == NULL) {
+
+TimeData *parse_Time(const char *string) {
+  if (string == NULL) return NULL;
+
+  // Require exactly HH:MM:SS, with two digits per field.
+  if (strlen(string) != 8 ||
+      string[2] != ':' || string[5] != ':' ||
+      string[0] < '0' || string[0] > '9' ||
+      string[1] < '0' || string[1] > '9' ||
+      string[3] < '0' || string[3] > '9' ||
+      string[4] < '0' || string[4] > '9' ||
+      string[6] < '0' || string[6] > '9' ||
+      string[7] < '0' || string[7] > '9') {
     return NULL;
   }
-  char *seconds_succes_string;
-  char *minutes_succes_string;
-  char *hours_succes_string;
-  uint16_t seconds = strtol(seconds_token, &seconds_succes_string, 10);
-  uint16_t minutes = strtol(minutes_token, &minutes_succes_string, 10);
-  uint16_t hours = strtol(hours_token, &hours_succes_string, 10);
-  if (*seconds_succes_string != '\0' || *minutes_succes_string != '\0' ||
-      *hours_succes_string != '\0') {
-    return NULL;
-  }
-  TimeData *timedata = malloc(sizeof(TimeData));
-  if (timedata == NULL){
-    return NULL;
-  }
-  *timedata = (TimeData){.seconds = (uint8_t)seconds, .minutes = (uint8_t)minutes, .hours = (uint8_t)hours};
+
+  uint8_t hours   = (string[0] - '0') * 10 + (string[1] - '0');
+  uint8_t minutes = (string[3] - '0') * 10 + (string[4] - '0');
+  uint8_t seconds = (string[6] - '0') * 10 + (string[7] - '0');
+
+  if (minutes > 59 || seconds > 59) return NULL;
+
+  TimeData *timedata = malloc(sizeof *timedata);
+  if (timedata == NULL) return NULL;
+
+  *timedata = (TimeData){
+    .hours = hours,
+    .minutes = minutes,
+    .seconds = seconds
+  };
+
   return timedata;
 }
