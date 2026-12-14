@@ -79,6 +79,10 @@ ISR(TIMER1_COMPA_vect) {
     take_second(time_datas->time_datas[i]);
     if (is_timer_done(time_datas->time_datas[i])) {
       buzzer_tone(time_datas->time_datas[i]->tone);
+      time_datas->time_datas[i] = NULL;
+      time_datas->count--;
+      free(time_datas->time_datas[i]);
+
     }
   }
 }

@@ -20,9 +20,10 @@ TimeData *parse_Time(const char *string) {
     return NULL;
   }
 
-  uint8_t hours   = (string[0] - '0') * 10 + (string[1] - '0');
+  uint8_t hours   = (string[6] - '0') * 10 + (string[7] - '0');
   uint8_t minutes = (string[3] - '0') * 10 + (string[4] - '0');
-  uint8_t seconds = (string[6] - '0') * 10 + (string[7] - '0');
+  uint8_t seconds = (string[0] - '0') * 10 + (string[1] - '0');
+
 
   if (minutes > 59 || seconds > 59) return NULL;
 

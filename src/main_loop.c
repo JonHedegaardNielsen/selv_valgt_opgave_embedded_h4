@@ -1,12 +1,15 @@
-
 #include "../include/time_parser.h"
 #include "../include/timer.h"
 #include "../include/uart.h"
+#include <avr/io.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <util/delay.h>
 void main_loop(TimeDatas *time_datas) {
   uart0_puts("System ready. Commands: clear, add (via UART1), print\r\n");
+  DDRD |= (1 << PD2); // PD2 som output
+  PORTD |= (1 << PD2);
   while (true) {
     String *input = uart0_get_string();
     uart0_puts("\r\n");
