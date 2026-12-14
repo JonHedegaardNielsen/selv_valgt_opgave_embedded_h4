@@ -3,6 +3,5 @@
 #define BUZZER_H
 
 #include <stdint.h>
-void buzzer_init(void);
-void buzzer_tone(uint16_t f);
+void buzzer_tone(unsigned int frequency, unsigned int duration);
 #endif

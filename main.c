@@ -26,7 +26,6 @@ int main(void) {
     while(1); // Halt on allocation failure
   }
 
-  buzzer_init();
   timer1_init(NULL);
 
   uart0_init();

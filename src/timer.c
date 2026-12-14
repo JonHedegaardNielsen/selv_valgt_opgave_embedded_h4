@@ -1,16 +1,16 @@
 #include "../include/ProjectDefines.h"
+#include "../include/buzzer.h"
 #include "../include/timer_data.h"
 #include "../include/uart.h"
-#include "../include/buzzer.h"
 #include <avr/interrupt.h>
 #include <avr/io.h>
 
+#include "../include/timer.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "../include/timer.h"
 
 #define TIMER1_PRESCALER 1024UL
 #define TIMER1_COMPARE_VALUE ((F_CPU / TIMER1_PRESCALER) - 1UL)
@@ -61,28 +61,38 @@ bool add_time_data(TimeData *time_data) {
   time_datas->count++;
   return true;
 }
+bool remove_time_data(uint16_t index) {
+  if (index >= time_datas->count) {
+    return false;
+  }
+  for (size_t i = index + 1; i < time_datas->count; i++) {
+    time_datas[i - 1] = time_datas[i];
+  }
+
+  time_datas->time_datas[time_datas->count] = NULL;
+  time_datas->count--;
+  return true;
+}
 
 void timer1_init(TimeData *time) {
-  DDRB |= (1 << PB0); // LED på PB0 som output
-  TCCR1A = 0x00;      // CTC mode (WGM12 sættes i TCCR1B)
+  TCCR1A = 0x00; // CTC mode (WGM12 sættes i TCCR1B)
   /* Assign, don't OR: buzzer_init() may already have set CS11. */
   TCCR1B = (1 << WGM12) | (1 << CS12) | (1 << CS10); // CTC, 1024 prescaler
-  TCNT1 = 0;                       // start forfra
-  TIFR1 = (1 << OCF1A);            // ryd evt. ventende compare-flag
-  OCR1A = TIMER1_COMPARE_VALUE;    // tid = 1 sekund
-  TIMSK1 |= (1 << OCIE1A);         // interrupt når OCR1A nås
+  TCNT1 = 0;                                         // start forfra
+  TIFR1 = (1 << OCF1A);         // ryd evt. ventende compare-flag
+  OCR1A = TIMER1_COMPARE_VALUE; // tid = 1 sekund
+  TIMSK1 |= (1 << OCIE1A);      // interrupt når OCR1A nås
 }
 
 ISR(TIMER1_COMPA_vect) {
-  /* Debug print moved out of the loop so it also shows when the list is empty. */
   for (uint16_t i = 0; time_datas->count > i; i++) {
     take_second(time_datas->time_datas[i]);
     if (is_timer_done(time_datas->time_datas[i])) {
-      buzzer_tone(time_datas->time_datas[i]->tone);
+      buzzer_tone(time_datas->time_datas[i]->tone, 500);
+      buzzer_tone(200, 10000);
       time_datas->time_datas[i] = NULL;
       time_datas->count--;
       free(time_datas->time_datas[i]);
-
     }
   }
 }
