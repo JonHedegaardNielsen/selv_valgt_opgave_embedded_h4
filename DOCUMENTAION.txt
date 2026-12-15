@@ -36,17 +36,19 @@ Hvad løsningen kan:
   - oprette, vise og slette flere timere,
   - tælle ned sekund for sekund via hardware-timer/interrupt,
   - gemme og indlæse timerlisten i EEPROM,
-  - afgive lydalarm via buzzer,
+  - afgive lydalarm via buzzer med brugerdefineret tone og varighed,
   - håndtere backspace og CR/LF i UART-input.
 
 Hvad løsningen endnu ikke kan (prototypebegrænsninger):
   - Der er endnu ikke noget display eller fysiske knapper; alt styres via UART.
   - Der er ingen tilstandsmaskine eller ringbuffer; UART læses ved polling.
   - Buzzer-funktionen bruger blokerende forsinkelser, så ISR'en bliver liggende i
-    op til ca. 10 sekunder, når en timer løber ud. Det bør i en færdig løsning
-    erstattes af en ikke-blokerende alarm styret af et flag.
-  - Tonen (frekvensen) sættes endnu ikke fra brugerinput; feltet "tone" findes i
-    datastrukturen og gemmes i EEPROM, men er 0 for brugeroprettede timere.
+    op til den valgte alarmvarighed (op til ca. 65 sekunder), når en timer løber
+    ud. Det bør i en færdig løsning erstattes af en ikke-blokerende alarm styret
+    af et flag.
+  - Der er ingen validering af, om tonefrekvensen ligger i det hørbare område;
+    tone accepteres som 16-bit heltal (0-65535, 0 = lyd fra), og varighed som
+    16-bit heltal i ms (1-65535).
   - Der er ikke lavet strømsparende tilstande eller batteridrift.
 
 
@@ -113,7 +115,8 @@ Der anvendes én interrupt: Timer1 Compare Match A (vektoren TIMER1_COMPA_vect).
       * Hvis is_timer_done() er sand (0 timer, 0 minutter, 0 sekunder), fjernes
         timeren: den frigives med free(), resten af listen skubbes ned, og
         count reduceres. Løkken genbesøger samme indeks.
-      * Buzzeren aktiveres: eventuel tone samt en fast alarm (200 Hz i 10 s).
+      * Buzzeren aktiveres med timerens gemte tone og varighed (frekvens i Hz,
+        varighed i ms), hvis tone > 0 og varighed > 0.
   - Overførsel af information fra ISR til resten af programmet:
       * Der bruges en global pointer TimeDatas *time_datas (defineret i timer.c),
         som både ISR og hovedløkken arbejder på. ISR'en ændrer timerne direkte
@@ -138,16 +141,18 @@ Software design
   - Hovedløkken (src/main_loop.c) er en løkke, der poller UART0 for en linje,
     sammenligner med kendte kommandoer (strcmp) og udfører handlingen:
       * "clear": clear_time_datas() frigør timerne og nulstiller listen.
-      * "add": læser en tidsstreng, parser den med parse_Time() til en TimeData
-        og lægger den i listen med add_time_data(). Fejlbesked ved ugyldig tid.
+      * "add": læser en tidsstreng, parser den med parse_Time() til en TimeData,
+        læser derefter alarmens tone (Hz) og varighed (ms) som 16-bit heltal via
+        read_u16(), og lægger timeren i listen med add_time_data(). Fejlbesked
+        ved ugyldig tid, tone eller varighed (varighed skal være > 0).
       * "print": print_time_datas() formaterer hver timer med snprintf og sender
         den over UART0.
       * "save": save_time_datas() gemmer listen i EEPROM.
       * "load": load_time_datas() indlæser listen fra EEPROM.
   - Datastruktur: TimeDatas indeholder TimeData **time_datas, count og size.
     Listen er dynamisk: add_time_data() fordobler kapaciteten med realloc, når
-    den er fuld. TimeData indeholder seconds, minutes, hours (uint8_t) og tone
-    (uint16_t).
+    den er fuld. TimeData indeholder seconds, minutes, hours (uint8_t), tone
+    (uint16_t, alarmfrekvens i Hz) og duration (uint16_t, alarmvarighed i ms).
   - Parsing: parse_Time() i src/time_parser.c læser 1-2 cifre pr. felt adskilt af
     ':' i rækkefølgen sekunder:minutter:timer og afviser f.eks. minutter eller
     sekunder > 59 og overskydende tegn.
@@ -165,11 +170,12 @@ Software design
   - EEPROM: Den interne EEPROM bruges til at gemme hele timerlisten, så den
     overlever strømafbrydelse. Layout (fast, versionsstyret):
       adresse 0:      magic (0xA5)
-      adresse 1:      version (1)
+      adresse 1:      version (2)
       adresse 2-3:    antal timere (little endian, 16 bit)
-      adresse 4..:    5-byte records pr. timer:
-                      seconds, minutes, hours, tone_low, tone_high
-    Der er plads til 204 timere i 1 KB EEPROM. Ved gemning ugyldiggøres magic
+      adresse 4..:    7-byte records pr. timer:
+                      seconds, minutes, hours, tone_low, tone_high,
+                      duration_low, duration_high
+    Der er plads til 145 timere i 1 KB EEPROM ((1024-4)/7 = 145). Ved gemning ugyldiggøres magic
     først; først til sidst skrives version og magic igen. Dermed vil en strømaf-
     brydelse midt i en gemning ikke efterlade en tilsyneladende gyldig, halvfærdig
     gemning. Ved opstart indlæses listen automatisk, hvis magic og version passer,
@@ -244,7 +250,7 @@ Overordnet Level 1 DFD (hele systemet som én central proces):
                  |                    +-------------------+      |
                  |                    | D2: EEPROM         |------+
                  |                    | magic/ver/count/   |
-                 |                    | 5-byte records     |
+                 |                    | 7-byte records     |
                  |                    +-------------------+
                  |
                  |                          +------------------------------+
@@ -261,22 +267,32 @@ og EEPROM). Den centrale proces kan om ønsket nedbrydes i Level 2 til delproces
   - P1.3 Persistens: input TimeDatas-liste -> EEPROM-records (save) og omvendt
     EEPROM-records -> TimeDatas-liste (load).
 
+Dataens form og betydning undervejs:
+  ASCII-tegn/linje (uart0_get_string) -> parseret og valideret TimeData-struktur
+  (uint8_t/uint16_t-felter i RAM) -> EEPROM-bytes (7-byte record med magic/version/antal
+  som ramme) -> igen TimeData-struktur ved indlæsning -> formateret ASCII-tekst
+  ved print -> lydsignal (frekvens/varighed) ved alarm.
+
+
 Gennemgang af et konkret event: brugeren opretter og gemmer en timer
-  1. Generation/Ingestation: Brugeren skriver "add" og derefter "10:30:1" i en
-     terminal. Tegnene sendes som ASCII over USB/CP2102 til UART0 og modtages
-     ét ad gangen ved polling af RXC0. Tegnene samles i en dynamisk streng;
-     backspace fjerner sidste tegn, og CR/LF afslutter linjen. Data er her en
-     tekststreng af ASCII-tegn (ingen analog sensor og ingen A/D-konvertering -
-     alle data er allerede digitale).
+  1. Generation/Ingestation: Brugeren skriver "add", derefter "10:30:1" og
+     til sidst alarmens tone "800" (Hz) og varighed "500" (ms) i terminalen.
+     Tegnene sendes som ASCII over USB/CP2102 til UART0 og modtages ét ad gangen
+     ved polling af RXC0. Tegnene samles i en dynamisk streng; backspace fjerner
+     sidste tegn, og CR/LF afslutter linjen. Data er her tekststrenge af
+     ASCII-tegn (ingen analog sensor og ingen A/D-konvertering - alle data er
+     allerede digitale).
   2. Transformation: parse_Time() kontrollerer formatet SS:MM:HH, at felterne
      har 1-2 cifre, at ':' står de rigtige steder, og at der ikke er resterende
      tegn. Værdierne omregnes fra ASCII-cifre til heltal og gemmes i en TimeData:
-     seconds = 10, minutes = 30, hours = 1 (uint8_t) samt tone = 0 (uint16_t).
-     Ved "add" tilføjes en pointer til strukturen i TimeDatas (RAM). Ved "save"
-     serialiseres hver TimeData til 5 bytes (seconds, minutes, hours, tone low,
-     tone high), og magic/version/antal skrives sammen med dem i EEPROM.
+     seconds = 10, minutes = 30, hours = 1 (uint8_t). Derefter omregner
+     read_u16() tone- og varighedsstrengen til 16-bit heltal: tone = 800,
+     duration = 500 (uint16_t). Ved "add" tilføjes en pointer til strukturen i
+     TimeDatas (RAM). Ved "save" serialiseres hver TimeData til 7 bytes
+     (seconds, minutes, hours, tone low/high, duration low/high), og
+     magic/version/antal skrives sammen med dem i EEPROM.
   3. Storage: EEPROM vælges, fordi data skal bevares uden strøm og er små og
-     sjældent ændrede. Magic (0xA5) og version (1) gør, at uinitialiseret eller
+     sjældent ændrede. Magic (0xA5) og version (2) gør, at uinitialiseret eller
      forældet EEPROM-indhold ikke fejlagtigt indlæses. Ved næste opstart (før
      sei()) eller ved kommandoen "load" læses recorderne og bygges igen til
      TimeData-strukturer i RAM. Ved en strømafbrydelse midt i en gemning er
@@ -285,15 +301,10 @@ Gennemgang af et konkret event: brugeren opretter og gemmer en timer
      (1 gang i sekundet) kalder ISR'en take_second() på hver TimeData: 10:30:1
      bliver til 9:30:1, 8:30:1 osv. Ved 0:0:0 detekteres timeren som færdig
      med is_timer_done(), den fjernes fra listen, og buzzeren på PB0 aktiveres
-     med buzzer_tone() som alarm. Ved kommandoen "print" formateres listen med
-     snprintf tilbage til ASCII ("10S:30M:1H\r\n"), som sendes via UART0 til
-     terminalen og vises for brugeren.
-
-Dataens form og betydning undervejs:
-  ASCII-tegn/linje (uart0_get_string) -> parseret og valideret TimeData-struktur
-  (uint8_t-felter i RAM) -> EEPROM-bytes (5-byte record med magic/version/antal
-  som ramme) -> igen TimeData-struktur ved indlæsning -> formateret ASCII-tekst
-  ved print -> lydsignal (frekvens/varighed) ved alarm.
+     med buzzer_tone(800, 500) som alarm. Ved kommandoen "print" formateres
+     listen med snprintf tilbage til ASCII
+     ("10 sek, 30 min, 1 timer | 800 Hz, 500 ms\r\n"), som sendes via UART0
+     til terminalen og vises for brugeren.
 
 
 5 Inden I afslutter projektet
@@ -320,6 +331,7 @@ Mulige viderebygninger:
     under en alarm.
   - Ringbuffer på UART modtagelse/transmit, så data ikke tabes ved polling.
   - Et display (f.eks. I2C/SPI) og fysiske knapper til betjening uden PC.
-  - Brugerdefineret alarmtone gemt i TimeData.tone og indtastet sammen med tiden.
+  - Flere alarmmønstre (f.eks. gentagne bip) og validering af hørbart frekvensområde.
   - Flere gemningsslots i EEPROM eller mulighed for at gemme indstillinger
     (baudrate, standardtone m.m.).
+

@@ -1,11 +1,4 @@
-#include <stdbool.h>
-#include <stdint.h>
-typedef struct {
-  uint8_t seconds;
-  uint8_t minutes;
-  uint8_t hours;
-  uint16_t tone;
-} TimeData;
+#include "../include/timer_data.h"
 
 static void take_hour(TimeData *time) { time->hours--; }
 

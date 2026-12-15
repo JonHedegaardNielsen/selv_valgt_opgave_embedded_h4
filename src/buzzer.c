@@ -1,4 +1,4 @@
-#define F_CPU 16000000UL
+#include "../include/ProjectDefines.h"
 #include <avr/io.h>
 #include <stdint.h>
 #include <util/delay.h>

@@ -21,10 +21,10 @@
  *   0      magic
  *   1      version
  *   2..3   number of timers (little endian)
- *   4..    timer records, 5 bytes each (no struct padding)
+ *   4..    timer records, 7 bytes each (no struct padding)
  */
 #define EEPROM_MAGIC 0xA5
-#define EEPROM_VERSION 1
+#define EEPROM_VERSION 2
 #define EEPROM_MAGIC_ADDR 0
 #define EEPROM_VERSION_ADDR 1
 #define EEPROM_COUNT_ADDR 2
@@ -36,6 +36,8 @@ typedef struct {
   uint8_t hours;
   uint8_t tone_low;
   uint8_t tone_high;
+  uint8_t duration_low;
+  uint8_t duration_high;
 } EepromTimeData;
 
 #define EEPROM_MAX_TIMERS \
@@ -63,11 +65,14 @@ bool clear_time_datas(TimeDatas *time_datas) {
 }
 
 void print_time_datas(const TimeDatas *const time_datas) {
-  char buffer[32];
+  char buffer[72];
   for (size_t i = 0; i < time_datas->count; i++) {
-    snprintf(buffer, 32, "%uS:%uM:%uH\r\n", time_datas->time_datas[i]->seconds,
+    snprintf(buffer, sizeof(buffer), "%u sek, %u min, %u timer | %u Hz, %u ms\r\n",
+             time_datas->time_datas[i]->seconds,
              time_datas->time_datas[i]->minutes,
-             time_datas->time_datas[i]->hours);
+             time_datas->time_datas[i]->hours,
+             time_datas->time_datas[i]->tone,
+             time_datas->time_datas[i]->duration);
     uart0_puts(buffer);
   }
 }
@@ -128,6 +133,8 @@ bool save_time_datas(const TimeDatas *time_datas) {
         .hours = snapshot.hours,
         .tone_low = (uint8_t)(snapshot.tone & 0xFF),
         .tone_high = (uint8_t)(snapshot.tone >> 8),
+        .duration_low = (uint8_t)(snapshot.duration & 0xFF),
+        .duration_high = (uint8_t)(snapshot.duration >> 8),
     };
     eeprom_update_block(
         &record, (void *)(uint16_t)(EEPROM_DATA_ADDR + i * sizeof(record)),
@@ -180,6 +187,8 @@ bool load_time_datas(TimeDatas *time_datas) {
         .hours = record.hours,
         .tone = (uint16_t)(record.tone_low |
                            ((uint16_t)record.tone_high << 8)),
+        .duration = (uint16_t)(record.duration_low |
+                               ((uint16_t)record.duration_high << 8)),
     };
     new_list[loaded] = time_data;
   }
@@ -240,10 +249,9 @@ ISR(TIMER1_COMPA_vect) {
     }
 
     TimeData *finished = time_datas->time_datas[i];
-    if (finished->tone > 0) {
-      buzzer_tone(finished->tone, 500);
+    if (finished->tone > 0 && finished->duration > 0) {
+      buzzer_tone(finished->tone, finished->duration);
     }
-    buzzer_tone(200, 10000);
     free(finished);
 
     /* Shift the remaining entries down and re-check the same index. */

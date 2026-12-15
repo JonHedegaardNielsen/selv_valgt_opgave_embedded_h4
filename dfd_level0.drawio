@@ -1,0 +1,57 @@
+<mxfile host="app.diagrams.net" modified="2026-12-15T00:00:00.000Z" agent="opencode" version="24.7.17">
+  <diagram id="dfd-level0" name="DFD Level 0 (Context)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="DFD Level 0 (Context) – Multi-nedtællingstimer (ATmega328PB)" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="700" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="Level 0 (kontekstdiagram): hele systemet som én proces 0 (systemgrænse).&#10;Interne datalagre D1 (RAM) og D2 (EEPROM) samt dataflows F4–F7 ligger inde i systemet&#10;og vises først på Level 1. Alle input er digital ASCII over UART – ingen A/D-konvertering." style="text;html=1;align=left;verticalAlign=top;fontSize=11;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="700" width="680" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- External entities -->
+        <mxCell id="timer1" value="Timer1 (hardware)&#10;1 s compare-match" style="shape=rectangle;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="420" y="80" width="200" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user" value="Bruger / PC-terminal&#10;(USB → CP2102)" style="shape=rectangle;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="300" width="180" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="buzzer" value="Buzzer (PB0)&#10;lydaktuator" style="shape=rectangle;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="850" y="300" width="180" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- System process (single bubble) -->
+        <mxCell id="p0" value="0&#10;Multi-nedtællingstimer&#10;(ATmega328PB firmware)" style="shape=ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="250" width="280" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- F1: User -> System -->
+        <mxCell id="f1" value="F1: kommando/tid&#10;(ASCII-linje over UART0)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.2;entryDx=0;entryDy=0;fontSize=11;" edge="1" parent="1" source="user" target="p0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- F2: System -> User -->
+        <mxCell id="f2" value="F2: svar/print&#10;(ASCII-tekst over UART0)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=1;entryY=0.7;entryDx=0;entryDy=0;fontSize=11;" edge="1" parent="1" source="p0" target="user">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- F3: Timer1 -> System -->
+        <mxCell id="f3" value="F3: 1 s event&#10;(compare-match interrupt)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontSize=11;" edge="1" parent="1" source="timer1" target="p0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- F8: System -> Buzzer -->
+        <mxCell id="f8" value="F8: tone&#10;(frekvens, varighed)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontSize=11;" edge="1" parent="1" source="p0" target="buzzer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,80 @@
+Dataflow i prototype: Multi-nedtællingstimer (ATmega328PB)
+
+Nedenstående beskriver et konkret gennemløb: brugeren opretter en timer med tid,
+alarmtone og alarmvarighed, gemmer den i EEPROM, lader den tælle ned og får alarm.
+
+1. Generation og Ingestation
+   Hvor opstår data, og hvordan modtages de?
+   - Data opstår hos brugeren, som indtaster kommandoer og værdier i en terminal på
+     en PC. Terminalen sender tegnene som ASCII over USB til CP2102 og videre som
+     serielle data (UART, 9600 baud, 8N1) til mikrocontrollerens UART0.
+   - Mikrocontrolleren modtager tegnene ét ad gangen ved polling: programmet venter
+     på RXC0-flaget i UCSR0A og læser UDR0 i uart0_getchar().
+   - uart0_get_string() samler tegnene i en dynamisk streng, indtil brugeren trykker
+     Enter (CR/LF). Backspace (0x08) og DEL (0x7F) fjerner sidste tegn. Data er
+     her en tekststreng af ASCII-tegn, f.eks. "10:30:1", "800" og "500".
+   - Der er ingen analog sensor og ingen A/D-konvertering i systemet; alle input
+     er allerede digitale tegn fra UART. Den eneste "hændelse" udefra i drift er
+     desuden Timer1's compare-match interrupt, som hver 1 sekund giver et digitalt
+     tids-signal til firmwaren.
+
+2. Transformation
+   Hvilken behandling sker der?
+   - Kommandoen "add" fortolkes i main_loop(). Først læses tidsstrengen, og
+     parse_Time() validerer formatet SS:MM:HH (sekunder:minutter:timer):
+       * hvert felt skal have 1-2 cifre,
+       * ':' skal stå de rigtige steder,
+       * der må ikke være overskydende tegn,
+       * minutter og sekunder skal være <= 59.
+     ASCII-cifrene omregnes til heltal og gemmes som uint8_t i en TimeData-struktur
+     (seconds, minutes, hours). F.eks. bliver "10:30:1" til seconds=10, minutes=30,
+     hours=1. Ugyldig tid afvises med "forkert tid".
+   - Derefter læses alarmens tone (Hz) og varighed (ms) med read_u16(), som
+     kontrollerer, at strengen kun indeholder cifre og højst er 65535 (uint16_t).
+     Varigheden skal være > 0. Værdierne gemmes i TimeData.tone og TimeData.duration.
+     Tone 0 betyder ingen lyd. Ugyldige værdier afvises med fejlbesked.
+   - Timeren lægges i den dynamiske liste TimeDatas.time_datas med add_time_data();
+     listen vokser med realloc, når kapaciteten er brugt.
+   - Under nedtællingen sker en løbende beregning/sammenligning i Timer1-ISR'en:
+     take_second() trækker ét sekund fra (og låner fra minutter/timer ved behov).
+     is_timer_done() sammenligner med grænseværdien 0 timer, 0 minutter, 0 sekunder
+     for at afgøre, om timeren er færdig.
+   - Ved "print" omformes TimeData tilbage til ASCII-tekst med snprintf, f.eks.
+     "10 sek, 30 min, 1 timer | 800 Hz, 500 ms\r\n".
+   - Ved "save" serialiseres TimeData til 7 bytes pr. timer (seconds, minutes,
+     hours, tone low/high, duration low/high), og antal/magic/version skrives med.
+     Ved "load" (og ved opstart) deserialiseres de samme bytes tilbage til TimeData.
+
+3. Storage
+   Hvor og hvorfor gemmes data?
+   - D1 - RAM (TimeDatas-liste): De aktive timere ligger i en dynamisk liste i RAM,
+     fordi de skal kunne tilgås og opdateres hurtigt fra både hovedløkke og ISR.
+     Indholdet forsvinder ved strømafbrydelse.
+   - D2 - Intern EEPROM (1024 bytes): Bruges til varig lagring, så timerlisten
+     overlever strømafbrydelse. Data gemmes kun, når brugeren giver kommandoen
+     "save", og indlæses automatisk ved opstart (før sei()) eller ved "load".
+     Layout:
+       adresse 0:      magic (0xA5)
+       adresse 1:      version (2)
+       adresse 2-3:    antal timere (little endian, 16 bit)
+       adresse 4..:    7-byte records pr. timer (maks. 145 stk. i 1 KB)
+     Magic og version sikrer, at tomt, uinitialiseret eller forældet EEPROM-indhold
+     ikke indlæses som gyldige timere. Ved gemning skrives magic ugyldig først og
+     først gyldig til sidst, så en strømafbrydelse midt i en gemning ikke giver en
+     halvfærdig, tilsyneladende gyldig gemning. Under gemning/indlæsning slås
+     interrupts fra (cli med gemt SREG) omkring kopiering/udskiftning af listen,
+     så ISR'en ikke ser en halvfærdig liste.
+
+4. Serving / Anvendelse
+   Hvordan anvendes resultatet?
+   - Alarm: Når en timer er tællet ned til 0, fjernes den fra listen, og buzzeren
+     på PB0 aktiveres via buzzer_tone(tone, duration): frekvensen i Hz og varigheden
+     i ms bestemmer lydsignalet (f.eks. 800 Hz i 500 ms). Er tone 0, er der ingen lyd.
+   - Visning: Kommandoen "print" formaterer de aktive timere som ASCII-tekst og
+     sender dem over UART0 til PC-terminalen, hvor brugeren ser dem.
+   - Kvitteringer/fejlbeskeder: Programmet sender også tekst over UART0, f.eks.
+     "System klar...", "gemt", "indlæst", "forkert tid" og "ikke en kommando".
+   - Status-LED: PD2 sættes som output og trækkes høj i main_loop() som en enkel
+     digital tilstand/statusudgang.
+   - Der er ingen videresendelse til en anden enhed og intet display i prototypen;
+     kommunikation sker alene via UART0 til PC'en.
