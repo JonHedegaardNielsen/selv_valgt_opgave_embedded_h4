@@ -51,7 +51,7 @@ void main_loop(TimeDatas *time_datas) {
     if (strcmp(input->str, "clear") == 0) {
       clear_time_datas(time_datas);
     } else if (strcmp(input->str, "add") == 0) {
-      uart0_puts("angiv tid der skal tilføjes\r\n");
+      uart0_puts("angiv tid som sekunder:minutter:timer (fx 10:30:1)\r\n");
       String *time_as_string = uart0_get_string();
       uart0_puts("\r\n");
       if (time_as_string != NULL) {
