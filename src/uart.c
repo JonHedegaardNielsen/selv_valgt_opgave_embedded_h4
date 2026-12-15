@@ -77,6 +77,14 @@ String *uart0_get_string(void) {
   }
   while (1) {
     char c = uart0_getchar();
+    /* Backspace: '\b' fra terminaler, 0x7F fra visse terminaler. */
+    if (c == '\b' || c == 0x7F) {
+      if (temp_str->length > 0) {
+        temp_str->length--;
+        uart0_puts("\b \b");
+      }
+      continue;
+    }
     uart0_putchar(c);
     if (c == '\n' || c == '\r') {
       /* Ignore empty lines and the '\n' that follows a '\r' in CRLF. */
@@ -117,6 +125,13 @@ String *uart1_get_string(void) {
   }
   while (1) {
     char c = uart1_getchar();
+    /* Backspace: '\b' fra terminaler, 0x7F fra visse terminaler. */
+    if (c == '\b' || c == 0x7F) {
+      if (temp_str->length > 0) {
+        temp_str->length--;
+      }
+      continue;
+    }
     if (c == '\n' || c == '\r') {
       /* Ignore empty lines and the '\n' that follows a '\r' in CRLF. */
       if (temp_str->length == 0) {

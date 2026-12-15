@@ -7,7 +7,7 @@
 #include <string.h>
 #include <util/delay.h>
 void main_loop(TimeDatas *time_datas) {
-  uart0_puts("System ready. Commands: clear, add (via UART1), print\r\n");
+  uart0_puts("System ready. Commands: clear, add, print, save, load\r\n");
   DDRD |= (1 << PD2); // PD2 som output
   PORTD |= (1 << PD2);
   while (true) {
@@ -34,6 +34,18 @@ void main_loop(TimeDatas *time_datas) {
       }
     } else if (strcmp(input->str, "print") == 0) {
       print_time_datas(time_datas);
+    } else if (strcmp(input->str, "save") == 0) {
+      if (save_time_datas(time_datas)) {
+        uart0_puts("saved\r\n");
+      } else {
+        uart0_puts("save failed\r\n");
+      }
+    } else if (strcmp(input->str, "load") == 0) {
+      if (load_time_datas(time_datas)) {
+        uart0_puts("loaded\r\n");
+      } else {
+        uart0_puts("no saved data\r\n");
+      }
     } else {
       uart0_puts("not a command\r\n");
     }

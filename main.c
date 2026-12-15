@@ -31,6 +31,8 @@ int main(void) {
   uart0_init();
   uart1_init();
 
+  load_time_datas(time_datas);
+
   sei();
 
   main_loop(time_datas);

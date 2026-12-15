@@ -8,7 +8,6 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-// Reads 1 or 2 decimal digits into *out and advances *p past them.
 static int parse_time_field(const char **p, uint8_t *out) {
     int value = 0;
     int digits = 0;
@@ -24,7 +23,6 @@ static int parse_time_field(const char **p, uint8_t *out) {
     return 1;
 }
 
-// Consumes a ':' if present. Returns 0 without advancing otherwise.
 static int expect_colon(const char **p) {
     if (**p != ':') return 0;
     (*p)++;
@@ -34,7 +32,6 @@ static int expect_colon(const char **p) {
 TimeData *parse_Time(const char *string) {
     if (string == NULL) return NULL;
 
-    // Accepts H:M:S, HH:M:S, H:MM:SS, HH:MM:SS (1 or 2 digits per field).
     const char *p = string;
     uint8_t hours, minutes, seconds;
 
